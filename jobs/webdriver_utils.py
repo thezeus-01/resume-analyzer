@@ -171,8 +171,26 @@ def setup_webdriver():
             # Silently fail and continue with other methods
             pass
     
-    # Method 4: Try platform-specific approaches
+    # Method 4: Try platform-specific approaches or Environment Variables
     system = platform.system()
+    
+    # Check Environment Variables (Docker/Render)
+    chrome_bin = os.environ.get('CHROME_BIN')
+    chromedriver_path = os.environ.get('CHROMEDRIVER_PATH')
+    
+    if chrome_bin:
+        options.binary_location = chrome_bin
+        try:
+             # If chromedriver path is set, use it
+            if chromedriver_path:
+                service = Service(executable_path=chromedriver_path)
+                driver = webdriver.Chrome(service=service, options=options)
+            else:
+                driver = webdriver.Chrome(options=options)
+            return driver
+        except Exception:
+            pass
+
     if system == "Windows":
         try:
             # Try with Chrome binary path
